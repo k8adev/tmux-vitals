@@ -2,49 +2,50 @@
 # Dispatcher: vitals.sh <segment> [<segment> ...]
 # Segments: cpu mem net battery claude codex system(=cpu mem net battery) llm(=claude codex) all(=system llm)
 # Multiple segments are joined by @vitals_separator. Never errors to stderr in normal operation.
+# shellcheck disable=SC2153 # option variables are assigned by load_tmux_options
 CURRENT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$CURRENT_DIR/helpers.sh"
 
-SEPARATOR="$(get_tmux_option "@vitals_separator" "  ")"
-WARN="$(get_tmux_option "@vitals_warn" "60")"
-CRIT="$(get_tmux_option "@vitals_crit" "85")"
-COLOR_OK="$(get_tmux_option "@vitals_color_ok" "#89CA78")"
-COLOR_WARN="$(get_tmux_option "@vitals_color_warn" "#e5c07b")"
-COLOR_CRIT="$(get_tmux_option "@vitals_color_crit" "#EF596F")"
-COLOR_FG="$(get_tmux_option "@vitals_color_fg" "#9da5b4")"
-COLOR_DIM="$(get_tmux_option "@vitals_color_dim" "#5C6370")"
-COLOR_CLAUDE="$(get_tmux_option "@vitals_color_claude" "#D97757")"
-COLOR_CODEX="$(get_tmux_option "@vitals_color_codex" "#4FA0F0")"
-
-ICON_CPU="$(get_tmux_option "@vitals_icon_cpu" "󰘚")"
-ICON_MEM="$(get_tmux_option "@vitals_icon_mem" "󰍛")"
-ICON_DOWN="$(get_tmux_option "@vitals_icon_down" "󰇚")"
-ICON_UP="$(get_tmux_option "@vitals_icon_up" "󰕒")"
-ICON_BATTERY="$(get_tmux_option "@vitals_icon_battery" "󰁹")"
-ICON_BATTERY_WARN="$(get_tmux_option "@vitals_icon_battery_warn" "󰁽")"
-ICON_BATTERY_CRIT="$(get_tmux_option "@vitals_icon_battery_crit" "󰁺")"
-ICON_BATTERY_CHARGING="$(get_tmux_option "@vitals_icon_battery_charging" "󰂄")"
-ICON_CLAUDE="$(get_tmux_option "@vitals_icon_claude" "✳")"
-ICON_CODEX="$(get_tmux_option "@vitals_icon_codex" "")"
-ICON_RESET="$(get_tmux_option "@vitals_icon_reset" "󰑐")"
-
-SPARK_LEN="$(get_tmux_option "@vitals_spark_len" "10")"
-BAR_WIDTH="$(get_tmux_option "@vitals_bar_width" "10")"
-NET_FLOOR="$(get_tmux_option "@vitals_net_floor" "51200")"
-# shellcheck disable=SC2207 # word-splitting is intentional: one glyph per array slot
-SPARK_CHARS=($(get_tmux_option "@vitals_spark_chars" "⣀ ⣀ ⣄ ⣤ ⣦ ⣶ ⣷ ⣿"))
-
-BATTERY_WARN="$(get_tmux_option "@vitals_battery_warn" "40")"
-BATTERY_CRIT="$(get_tmux_option "@vitals_battery_crit" "20")"
-
-LLM_SEPARATOR="$(get_tmux_option "@vitals_llm_separator" " | ")"
-CLAUDE_CACHE="$(get_tmux_option "@vitals_claude_cache" "$HOME/.claude/cache/rate-limits.json")"
-STALE="$(get_tmux_option "@vitals_stale" "600")"
-CODEX_MODE="$(get_tmux_option "@vitals_codex" "auto")"
-CODEX_TTL="$(get_tmux_option "@vitals_codex_ttl" "300")"
-
 TMP_DIR="$(vitals_tmp_dir)"
-CODEX_CACHE="$(get_tmux_option "@vitals_codex_cache" "$TMP_DIR/codex.json")"
+
+# <variable> <option> <default>
+load_tmux_options \
+  SEPARATOR "@vitals_separator" "  " \
+  WARN "@vitals_warn" "60" \
+  CRIT "@vitals_crit" "85" \
+  COLOR_OK "@vitals_color_ok" "#89CA78" \
+  COLOR_WARN "@vitals_color_warn" "#e5c07b" \
+  COLOR_CRIT "@vitals_color_crit" "#EF596F" \
+  COLOR_FG "@vitals_color_fg" "#9da5b4" \
+  COLOR_DIM "@vitals_color_dim" "#5C6370" \
+  COLOR_CLAUDE "@vitals_color_claude" "#D97757" \
+  COLOR_CODEX "@vitals_color_codex" "#4FA0F0" \
+  ICON_CPU "@vitals_icon_cpu" "󰘚" \
+  ICON_MEM "@vitals_icon_mem" "󰍛" \
+  ICON_DOWN "@vitals_icon_down" "󰇚" \
+  ICON_UP "@vitals_icon_up" "󰕒" \
+  ICON_BATTERY "@vitals_icon_battery" "󰁹" \
+  ICON_BATTERY_WARN "@vitals_icon_battery_warn" "󰁽" \
+  ICON_BATTERY_CRIT "@vitals_icon_battery_crit" "󰁺" \
+  ICON_BATTERY_CHARGING "@vitals_icon_battery_charging" "󰂄" \
+  ICON_CLAUDE "@vitals_icon_claude" "✳" \
+  ICON_CODEX "@vitals_icon_codex" "" \
+  ICON_RESET "@vitals_icon_reset" "󰑐" \
+  SPARK_LEN "@vitals_spark_len" "10" \
+  BAR_WIDTH "@vitals_bar_width" "10" \
+  NET_FLOOR "@vitals_net_floor" "51200" \
+  SPARK_GLYPHS "@vitals_spark_chars" "⣀ ⣀ ⣄ ⣤ ⣦ ⣶ ⣷ ⣿" \
+  BATTERY_WARN "@vitals_battery_warn" "40" \
+  BATTERY_CRIT "@vitals_battery_crit" "20" \
+  LLM_SEPARATOR "@vitals_llm_separator" " | " \
+  CLAUDE_CACHE "@vitals_claude_cache" "$HOME/.claude/cache/rate-limits.json" \
+  STALE "@vitals_stale" "600" \
+  CODEX_MODE "@vitals_codex" "auto" \
+  CODEX_TTL "@vitals_codex_ttl" "300" \
+  CODEX_CACHE "@vitals_codex_cache" "$TMP_DIR/codex.json"
+
+# shellcheck disable=SC2206 # word-splitting is intentional: one glyph per array slot
+SPARK_CHARS=($SPARK_GLYPHS)
 
 # --- rendering helpers ---
 
@@ -137,7 +138,7 @@ segment_net() {
   now="$(date +%s)"
   net_file="$TMP_DIR/net"
   if is_osx; then
-    read -r rx tx < <(netstat -ib 2>/dev/null | awk '$1!="lo0" && $1!="Name" && !seen[$1]++ {rx+=$7; tx+=$10} END{print rx, tx}')
+    read -r rx tx < <(netstat -ibn 2>/dev/null | awk '$1!="lo0" && $1!="Name" && !seen[$1]++ {rx+=$7; tx+=$10} END{print rx, tx}')
   elif is_linux; then
     read -r rx tx < <(awk -F'[: ]+' '$1!="lo" && $1!="Inter-|" && $1!="face" && NF>10 {rx+=$3; tx+=$11} END{print rx, tx}' /proc/net/dev 2>/dev/null)
   fi

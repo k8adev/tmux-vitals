@@ -22,6 +22,33 @@ get_tmux_option() {
   fi
 }
 
+# load_tmux_options <variable> <option> <default> [...] — get_tmux_option for many options
+# in a single tmux call, assigning each result to its <variable>.
+load_tmux_options() {
+  local args=("$@") marker="__tmux_vitals_end__" cmd=() values=()
+  local count=$(($# / 3)) flag i out chunk value
+  # Globals first: a failing session lookup (no current session) aborts the rest of the chain.
+  for flag in -gqv -qv; do
+    for ((i = 0; i < count; i++)); do
+      cmd+=(show-option "$flag" "${args[i * 3 + 1]}" ";" display-message -p "$marker" ";")
+    done
+  done
+  out="$(tmux "${cmd[@]}" 2>/dev/null)"
+  while [[ "$out" == *"$marker"* ]]; do
+    chunk=${out%%"$marker"*}
+    out=${out#*"$marker"}
+    out=${out#$'\n'}
+    while [[ "$chunk" == *$'\n' ]]; do chunk=${chunk%$'\n'}; done
+    values+=("$chunk")
+  done
+  for ((i = 0; i < count; i++)); do
+    value="${values[count + i]}"
+    [[ -z "$value" ]] && value="${values[i]}"
+    [[ -z "$value" ]] && value="${args[i * 3 + 2]}"
+    printf -v "${args[i * 3]}" '%s' "$value"
+  done
+}
+
 is_osx() {
   [ "$(uname)" = "Darwin" ]
 }
