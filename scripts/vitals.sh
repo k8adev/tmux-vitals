@@ -138,7 +138,8 @@ segment_net() {
   now="$(date +%s)"
   net_file="$TMP_DIR/net"
   if is_osx; then
-    read -r rx tx < <(netstat -ibn 2>/dev/null | awk '$1!="lo0" && $1!="Name" && !seen[$1]++ {rx+=$7; tx+=$10} END{print rx, tx}')
+    # Address is blank on interfaces without a link address (utun, gif), so count columns from the end
+    read -r rx tx < <(netstat -ibn 2>/dev/null | awk '$1!="lo0" && $1!="Name" && !seen[$1]++ {rx+=$(NF-4); tx+=$(NF-1)} END{print rx, tx}')
   elif is_linux; then
     read -r rx tx < <(awk -F'[: ]+' '$1!="lo" && $1!="Inter-|" && $1!="face" && NF>10 {rx+=$3; tx+=$11} END{print rx, tx}' /proc/net/dev 2>/dev/null)
   fi
