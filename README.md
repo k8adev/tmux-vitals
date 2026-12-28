@@ -78,7 +78,7 @@ All options are read via `tmux show -gqv` and fall back to the defaults below if
 | `@vitals_icon_battery_crit` | `󰁺` | Battery icon (crit level) |
 | `@vitals_icon_battery_charging` | `󰂄` | Battery icon (charging, always ok-colored) |
 | `@vitals_icon_claude` | `✳` | Claude icon |
-| `@vitals_icon_codex` | `` | Codex icon |
+| `@vitals_icon_codex` | `" "` | Codex icon |
 | `@vitals_icon_reset` | `󰑐` | Reset-countdown icon |
 | `@vitals_separator` | `"  "` | Separator between segments |
 | `@vitals_llm_separator` | `" \| "` | Separator between Claude and Codex within `#{vitals_llm}` |

@@ -29,7 +29,7 @@ load_tmux_options \
   ICON_BATTERY_CRIT "@vitals_icon_battery_crit" "󰁺" \
   ICON_BATTERY_CHARGING "@vitals_icon_battery_charging" "󰂄" \
   ICON_CLAUDE "@vitals_icon_claude" "✳" \
-  ICON_CODEX "@vitals_icon_codex" "" \
+  ICON_CODEX "@vitals_icon_codex" " " \
   ICON_RESET "@vitals_icon_reset" "󰑐" \
   SPARK_LEN "@vitals_spark_len" "10" \
   BAR_WIDTH "@vitals_bar_width" "10" \
